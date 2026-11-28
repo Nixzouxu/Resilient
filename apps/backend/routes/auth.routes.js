@@ -5,6 +5,8 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { pgPool } = require('../config/db');
 const logger = require('../services/logger');
+// [FIX] Import rate limiter untuk NFR-6.2
+const { loginLimiter } = require('../middleware/rateLimit.middleware');
 
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
@@ -23,20 +25,79 @@ function isValidEmail(email) {
   return emailRegex.test(email);
 }
 
+// [FIX] Helper untuk validasi password yang lebih ketat
+function isValidPassword(password) {
+  if (password.length < 8) {
+    return { valid: false, message: 'Password minimal 8 karakter.' };
+  }
+
+  // Opsi 1: Minimal 12 karakter tanpa complexity (lebih mudah diingat)
+  // if (password.length >= 12) return { valid: true };
+
+  // Opsi 2: Minimal 8 karakter dengan complexity (dipakai di sini)
+  const hasUpperCase = /[A-Z]/.test(password);
+  const hasLowerCase = /[a-z]/.test(password);
+  const hasNumber = /\d/.test(password);
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+  if (!(hasUpperCase && hasLowerCase && hasNumber && hasSpecialChar)) {
+    return {
+      valid: false,
+      message: 'Password harus mengandung huruf besar, huruf kecil, angka, dan simbol.'
+    };
+  }
+
+  return { valid: true };
+}
+
+// [FIX] Helper untuk validasi dan sanitisasi tenant_name
+function isValidTenantName(name) {
+  if (!name || typeof name !== 'string') {
+    return { valid: false, sanitized: null, message: 'Nama tenant wajib diisi.' };
+  }
+
+  const trimmed = name.trim();
+
+  if (trimmed.length < 2 || trimmed.length > 100) {
+    return { valid: false, sanitized: null, message: 'Nama tenant harus 2-100 karakter.' };
+  }
+
+  // Hanya izinkan alphanumeric, spasi, dash, underscore
+  const validPattern = /^[a-zA-Z0-9\s\-_]+$/;
+  if (!validPattern.test(trimmed)) {
+    return {
+      valid: false,
+      sanitized: null,
+      message: 'Nama tenant hanya boleh mengandung huruf, angka, spasi, dash (-), dan underscore (_).'
+    };
+  }
+
+  return { valid: true, sanitized: trimmed };
+}
+
 // 1. Register Tenant & User
 router.post('/register', async (req, res) => {
   const { tenant_name, name, email, password } = req.body;
 
-  if (!tenant_name || !email || !password) {
-    return res.status(400).json({ message: 'Semua field wajib diisi.' });
+  if (!email || !password) {
+    return res.status(400).json({ message: 'Email dan password wajib diisi.' });
   }
+
+  // [FIX] Validasi tenant_name dengan sanitisasi
+  const tenantValidation = isValidTenantName(tenant_name);
+  if (!tenantValidation.valid) {
+    return res.status(400).json({ message: tenantValidation.message });
+  }
+  const sanitizedTenantName = tenantValidation.sanitized;
 
   if (!isValidEmail(email)) {
     return res.status(400).json({ message: 'Format email tidak valid.' });
   }
 
-  if (password.length < 8) {
-    return res.status(400).json({ message: 'Password minimal 8 karakter.' });
+  // [FIX] Validasi password yang lebih ketat
+  const passwordValidation = isValidPassword(password);
+  if (!passwordValidation.valid) {
+    return res.status(400).json({ message: passwordValidation.message });
   }
 
   const client = await pgPool.connect();
@@ -47,7 +108,7 @@ router.post('/register', async (req, res) => {
     // Cek apakah tenant sudah ada
     const existingTenant = await client.query(
       'SELECT id FROM tenants WHERE name = $1',
-      [tenant_name]
+      [sanitizedTenantName]
     );
 
     if (existingTenant.rows.length > 0) {
@@ -55,11 +116,16 @@ router.post('/register', async (req, res) => {
       return res.status(409).json({ message: 'Nama tenant sudah digunakan.' });
     }
 
-    const apiKey = 'rsl_' + crypto.randomBytes(16).toString('hex');
+    // Generate API key plaintext (untuk dikembalikan ke user sekali saja)
+    const apiKeyPlaintext = 'rsl_' + crypto.randomBytes(16).toString('hex');
 
+    // [FIX] NFR-6.1: Hash API key sebelum disimpan ke database
+    const apiKeyHash = crypto.createHash('sha256').update(apiKeyPlaintext).digest('hex');
+
+    // [FIX] Insert menggunakan api_key_hash (sesuai perubahan skema database)
     const tenantRes = await client.query(
-      'INSERT INTO tenants (name, api_key) VALUES ($1, $2) RETURNING id, name, api_key',
-      [tenant_name, apiKey]
+      'INSERT INTO tenants (name, api_key_hash) VALUES ($1, $2) RETURNING id, name',
+      [sanitizedTenantName, apiKeyHash]
     );
     const newTenant = tenantRes.rows[0];
 
@@ -79,12 +145,19 @@ router.post('/register', async (req, res) => {
     logger.info('Tenant dan user berhasil diregistrasi', {
       tenantId: newTenant.id,
       userId: userRes.rows[0].id,
-      email
+      email,
+      tenantName: sanitizedTenantName
     });
 
+    // [FIX] Return API key plaintext HANYA di response register (one-time display)
     res.status(201).json({
       message: 'Registrasi tenant berhasil.',
-      tenant: newTenant,
+      api_key_warning: 'SIMPAN API KEY INI SEKARANG. Anda tidak akan bisa melihatnya lagi.',
+      tenant: {
+        id: newTenant.id,
+        name: newTenant.name,
+        api_key: apiKeyPlaintext // Satu-satunya kesempatan melihat plaintext
+      },
       user: userRes.rows[0]
     });
   } catch (err) {
@@ -92,7 +165,7 @@ router.post('/register', async (req, res) => {
     logger.error('Error saat registrasi', {
       error: err.message,
       email,
-      tenant_name
+      tenant_name: sanitizedTenantName || tenant_name
     });
 
     if (err.code === '23505') {
@@ -106,7 +179,8 @@ router.post('/register', async (req, res) => {
 });
 
 // 2. Login User
-router.post('/login', async (req, res) => {
+// [FIX] Tambahkan loginLimiter sesuai NFR-6.2
+router.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
