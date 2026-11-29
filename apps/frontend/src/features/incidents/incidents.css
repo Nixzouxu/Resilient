@@ -1,0 +1,9 @@
+/* Tambahan gaya halaman Insiden. Kelas dasar (kartu, tabel, lencana) memakai rs-svc-* dari services.css. */
+.rs-inc-filters { display: flex; flex-wrap: wrap; gap: 12px; }
+.rs-inc-filters .rs-svc-field { min-width: 170px; }
+select.rs-svc-input { padding-right: 12px; }
+
+.rs-inc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0; }
+.rs-inc-stat { margin: 0; padding: 16px; }
+.rs-inc-stat dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--rs-text-3); }
+.rs-inc-stat dd { margin: 6px 0 0; font-size: 1.5rem; font-weight: 600; color: var(--rs-text-1); }

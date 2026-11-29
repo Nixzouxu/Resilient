@@ -5,6 +5,7 @@ import {
   Activity,
   Bell,
   FileText,
+  History,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -35,6 +36,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: "Ringkasan", href: "/dashboard", icon: LayoutDashboard },
   { label: "Layanan", href: "/dashboard/layanan", icon: Server },
+  { label: "Insiden", href: "/dashboard/insiden", icon: History },
   { label: "Peringatan", href: "#", icon: Bell, disabled: true },
   { label: "Log", href: "#", icon: FileText, disabled: true },
   { label: "Setelan", href: "#", icon: Settings, disabled: true },
