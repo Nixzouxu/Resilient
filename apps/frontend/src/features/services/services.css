@@ -1,0 +1,117 @@
+/* Gaya halaman Layanan. Memakai token --rs-* dari dashboard-tokens.css. */
+
+/* Teks biasa tidak memakai angka tabular. Di .rs-dash fitur itu aktif untuk angka,
+   tetapi bisa melebarkan tanda baca pada alamat dan kalimat. */
+.rs-svc-page, .rs-svc-dialog { font-variant-numeric: normal; }
+
+.rs-svc-page { display: flex; flex-direction: column; gap: 16px; }
+
+.rs-svc-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.rs-svc-head h2 { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--rs-text-1); }
+.rs-svc-head p { margin: 6px 0 0; max-width: 56ch; font-size: 0.875rem; line-height: 1.55; color: var(--rs-text-3); }
+
+.rs-svc-card {
+  background: var(--rs-surface);
+  border: 1px solid var(--rs-line);
+  border-radius: 20px;
+  padding: 8px;
+}
+
+/* Tombol */
+.rs-svc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent;
+  font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+}
+.rs-svc-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.rs-svc-btn-primary { background: var(--rs-accent); color: var(--rs-on-accent); }
+.rs-svc-btn-ghost { background: transparent; border-color: var(--rs-line); color: var(--rs-text-2); }
+.rs-svc-btn-danger { background: var(--rs-bad); color: var(--rs-on-accent); }
+
+.rs-svc-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid transparent;
+  background: transparent; color: var(--rs-text-2); cursor: pointer;
+}
+.rs-svc-icon-btn:hover:not(:disabled) { background: var(--rs-accent-soft); color: var(--rs-accent); }
+.rs-svc-icon-btn-danger:hover:not(:disabled) { color: var(--rs-bad); background: color-mix(in srgb, var(--rs-bad) 14%, transparent); }
+.rs-svc-icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.rs-svc-btn:focus-visible, .rs-svc-icon-btn:focus-visible, .rs-svc-input:focus-visible {
+  outline: 2px solid var(--rs-accent); outline-offset: 2px;
+}
+
+/* Pemberitahuan setelah aksi berhasil */
+.rs-svc-notice {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px 10px 16px; border-radius: 14px; font-size: 0.875rem;
+  color: var(--rs-text-1);
+  background: color-mix(in srgb, var(--rs-ok) 12%, var(--rs-surface));
+  border: 1px solid color-mix(in srgb, var(--rs-ok) 35%, transparent);
+}
+
+/* Tabel */
+.rs-svc-scroll { overflow-x: auto; }
+.rs-svc-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.875rem; }
+.rs-svc-table th {
+  padding: 12px 14px; text-align: left; font-size: 0.75rem; font-weight: 600;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--rs-text-3);
+  border-bottom: 1px solid var(--rs-line);
+}
+.rs-svc-table td { padding: 14px; vertical-align: middle; color: var(--rs-text-2); border-bottom: 1px solid var(--rs-line); }
+.rs-svc-table tbody tr:last-child td { border-bottom: 0; }
+.rs-svc-name { display: block; font-weight: 600; color: var(--rs-text-1); }
+.rs-svc-sub { display: block; margin-top: 2px; font-size: 0.75rem; color: var(--rs-text-3); }
+.rs-svc-url { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-svc-row-actions { display: flex; justify-content: flex-end; gap: 4px; }
+
+/* Lencana status */
+.rs-svc-status { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.rs-svc-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+}
+.rs-svc-badge-ok { color: var(--rs-ok); background: color-mix(in srgb, var(--rs-ok) 14%, transparent); }
+.rs-svc-badge-bad { color: var(--rs-bad); background: color-mix(in srgb, var(--rs-bad) 14%, transparent); }
+.rs-svc-badge-unk { color: var(--rs-text-2); background: var(--rs-surface-inset); border: 1px solid var(--rs-line); }
+.rs-svc-stale { font-size: 0.6875rem; color: var(--rs-warn); }
+
+/* Kondisi kosong dan galat */
+.rs-svc-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 20px; text-align: center; color: var(--rs-text-3); }
+.rs-svc-empty p { margin: 0; max-width: 46ch; font-size: 0.875rem; line-height: 1.55; }
+.rs-svc-empty-title { font-size: 1rem !important; font-weight: 600; color: var(--rs-text-1); }
+
+.rs-svc-skeleton { height: 56px; margin: 8px; border-radius: 12px; background: var(--rs-surface-inset); }
+@media (prefers-reduced-motion: no-preference) {
+  .rs-svc-skeleton { animation: rs-svc-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes rs-svc-pulse { 50% { opacity: 0.55; } }
+
+/* Dialog */
+.rs-svc-dialog {
+  width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
+  padding: 0; margin: auto; overflow: auto;
+  color: var(--rs-text-1); background: var(--rs-surface);
+  border: 1px solid var(--rs-line); border-radius: 20px;
+}
+.rs-svc-dialog::backdrop { background: rgba(4, 6, 16, 0.62); }
+.rs-svc-dialog-body { padding: 20px; }
+.rs-svc-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.rs-svc-dialog-head h2 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.rs-svc-dialog-text { margin: 0 0 16px; font-size: 0.875rem; line-height: 1.6; color: var(--rs-text-2); }
+.rs-svc-dialog-text strong { color: var(--rs-text-1); }
+
+.rs-svc-form { display: flex; flex-direction: column; gap: 14px; }
+.rs-svc-field { display: flex; flex-direction: column; gap: 6px; }
+.rs-svc-field label { font-size: 0.8125rem; font-weight: 600; color: var(--rs-text-1); }
+.rs-svc-input {
+  min-height: 42px; padding: 0 12px; border-radius: 12px; font: inherit; font-size: 0.875rem;
+  color: var(--rs-text-1); background: var(--rs-surface-inset); border: 1px solid var(--rs-line);
+}
+.rs-svc-input[aria-invalid="true"] { border-color: var(--rs-bad); }
+.rs-svc-hint { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--rs-text-3); }
+.rs-svc-error { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--rs-bad); }
+.rs-svc-server-error { margin-bottom: 12px; font-size: 0.8125rem; }
+.rs-svc-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+
+.rs-svc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

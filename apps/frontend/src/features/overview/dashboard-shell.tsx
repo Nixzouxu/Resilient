@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Activity,
   Bell,
   FileText,
+  History,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -28,17 +30,25 @@ interface NavItem {
   label: string;
   href: string;
   icon: typeof LayoutDashboard;
-  active?: boolean;
   disabled?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Ringkasan", href: "/dashboard", icon: LayoutDashboard, active: true },
-  { label: "Layanan", href: "#tabel-layanan", icon: Server },
+  { label: "Ringkasan", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Layanan", href: "/dashboard/layanan", icon: Server },
+  { label: "Insiden", href: "/dashboard/insiden", icon: History },
   { label: "Peringatan", href: "#", icon: Bell, disabled: true },
   { label: "Log", href: "#", icon: FileText, disabled: true },
   { label: "Setelan", href: "#", icon: Settings, disabled: true },
 ];
+
+// Menu aktif ditentukan dari alamat halaman. "/dashboard" dicocokkan persis
+// supaya tidak ikut menyala saat berada di "/dashboard/layanan".
+function isItemActive(item: NavItem, pathname: string): boolean {
+  if (item.disabled) return false;
+  if (item.href === "/dashboard") return pathname === "/dashboard";
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
 
 export function DashboardShell({
   title,
@@ -48,6 +58,7 @@ export function DashboardShell({
   onLogout,
   children,
 }: DashboardShellProps) {
+  const pathname = usePathname();
   const displayName = user?.name?.trim() || user?.email || "Admin";
   const initial = displayName.charAt(0).toUpperCase();
 
@@ -92,6 +103,7 @@ export function DashboardShell({
           <nav aria-label="Navigasi utama" className="space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
+              const active = isItemActive(item, pathname);
 
               if (item.disabled) {
                 return (
@@ -114,12 +126,13 @@ export function DashboardShell({
                 <Link
                   key={item.label}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
                   style={{
-                    backgroundColor: item.active
+                    backgroundColor: active
                       ? "var(--rs-accent-soft)"
                       : "transparent",
-                    color: item.active ? "var(--rs-accent)" : "var(--rs-text-2)",
+                    color: active ? "var(--rs-accent)" : "var(--rs-text-2)",
                   }}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -263,6 +276,7 @@ export function DashboardShell({
       >
         {NAV_ITEMS.slice(0, 4).map((item) => {
           const Icon = item.icon;
+          const active = isItemActive(item, pathname);
           if (item.disabled) {
             return (
               <span
@@ -280,9 +294,10 @@ export function DashboardShell({
             <Link
               key={item.label}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               className="flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium"
               style={{
-                color: item.active ? "var(--rs-accent)" : "var(--rs-text-2)",
+                color: active ? "var(--rs-accent)" : "var(--rs-text-2)",
               }}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
