@@ -3,6 +3,7 @@ const router = express.Router();
 const { pgPool, timescalePool } = require('../config/db');
 const authenticateApiKey = require('../middleware/apiKey.middleware');
 const notificationService = require('../services/notificationService');
+const EventLogService = require('../services/eventLogService');
 const { ingestLimiter } = require('../middleware/rateLimit.middleware');
 const logger = require('../services/logger');
 
@@ -72,6 +73,29 @@ function evaluateHealthStatus(currentStatus, currentFailures, inputStatus) {
 }
 
 /**
+ * Helper: Catat perubahan status ke log terpusat (tampil di halaman Log dasbor).
+ * Hanya dipanggil saat status benar-benar berpindah, jadi satu gangguan = satu catatan.
+ */
+async function recordStatusChange(tenantId, service, newStatus, newFailures, notificationType) {
+    const isDown = notificationType === 'unhealthy';
+    await EventLogService.record({
+        tenantId,
+        serviceId: service.id,
+        level: isDown ? 'error' : 'info',
+        source: 'backend',
+        message: isDown
+            ? `Layanan "${service.name}" tidak merespons. Status berubah menjadi UNHEALTHY setelah ${newFailures} pengecekan gagal berturut-turut.`
+            : `Layanan "${service.name}" pulih. Status kembali HEALTHY.`,
+        meta: {
+            event: 'status_changed',
+            from: service.status,
+            to: newStatus,
+            consecutive_failures: newFailures
+        }
+    });
+}
+
+/**
  * Helper: Kirim notifikasi ke tenant
  */
 async function sendNotification(tenantId, service, newStatus, newFailures, checkedAt, notificationType) {
@@ -84,6 +108,14 @@ async function sendNotification(tenantId, service, newStatus, newFailures, check
 
         if (!tenantRow?.telegram_chat_id) {
             logger.warn('Tenant tidak memiliki telegram_chat_id', { tenantId });
+            await EventLogService.record({
+                tenantId,
+                serviceId: service.id,
+                level: 'warn',
+                source: 'backend',
+                message: 'Peringatan Telegram tidak dikirim karena chat ID Telegram belum diatur.',
+                meta: { event: 'alert_skipped', notificationType }
+            });
             return;
         }
 
@@ -114,6 +146,14 @@ async function sendNotification(tenantId, service, newStatus, newFailures, check
             notificationType,
             error: alertErr.message,
             stack: alertErr.stack
+        });
+        await EventLogService.record({
+            tenantId,
+            serviceId: service.id,
+            level: 'error',
+            source: 'backend',
+            message: `Gagal mengirim peringatan Telegram: ${alertErr.message}`,
+            meta: { event: 'alert_failed', notificationType }
         });
     }
 }
@@ -191,9 +231,11 @@ router.post('/health-checks/ingest', ingestLimiter, async (req, res) => {
 
         await client.query('COMMIT');
 
-        // E. Kirim notifikasi (diluar transaction karena tidak perlu rollback)
+        // E. Catat perubahan status ke log terpusat, lalu kirim notifikasi
+        // (diluar transaction karena tidak perlu rollback)
         // [FIX] Hanya ada satu blok notifikasi, tidak ada duplikasi
         if (shouldNotify && notificationType) {
+            await recordStatusChange(tenantId, service, newStatus, newFailures, notificationType);
             await sendNotification(tenantId, service, newStatus, newFailures, checkedAt, notificationType);
         }
 
