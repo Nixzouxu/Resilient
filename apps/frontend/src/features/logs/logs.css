@@ -1,0 +1,23 @@
+/* Tambahan gaya halaman Log. Kelas dasar memakai rs-svc-* dari services.css. */
+.rs-lg-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; padding: 16px; align-items: end; }
+.rs-lg-search { grid-column: span 2; }
+.rs-lg-search-row { display: flex; gap: 8px; }
+.rs-lg-search-row .rs-svc-input { flex: 1; min-width: 0; }
+.rs-lg-auto { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--rs-text-2); grid-column: 1 / -1; }
+.rs-lg-auto input { width: 16px; height: 16px; accent-color: var(--rs-accent); }
+
+.rs-lg-table { min-width: 860px; }
+.rs-lg-time { white-space: nowrap; }
+.rs-lg-msg { display: block; max-width: 60ch; line-height: 1.5; color: var(--rs-text-1); }
+
+.rs-lg-level { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.rs-lg-level::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.rs-lg-level-info { color: var(--rs-text-2); background: var(--rs-surface-inset); border: 1px solid var(--rs-line); }
+.rs-lg-level-warn { color: var(--rs-warn); background: color-mix(in srgb, var(--rs-warn) 14%, transparent); }
+.rs-lg-level-error { color: var(--rs-bad); background: color-mix(in srgb, var(--rs-bad) 14%, transparent); }
+
+.rs-lg-meta { margin-top: 6px; font-size: 0.75rem; color: var(--rs-text-3); }
+.rs-lg-meta summary { cursor: pointer; width: fit-content; }
+.rs-lg-meta pre { margin: 6px 0 0; padding: 10px 12px; max-width: 60ch; overflow-x: auto; border-radius: 10px; background: var(--rs-surface-inset); border: 1px solid var(--rs-line); color: var(--rs-text-2); font-size: 0.75rem; }
+
+@media (max-width: 640px) { .rs-lg-search { grid-column: 1 / -1; } }
