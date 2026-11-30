@@ -24,7 +24,10 @@ export function formatInterval(seconds: number): string {
 
 // Backend hanya mengubah status saat ada data masuk. Kalau agent mati, status
 // terakhir bertahan, jadi kita tandai "data lama" bila sudah lewat 3 interval.
-export function isStale(service: ServiceRecord, nowMs: number): boolean {
+export function isStale(
+  service: Pick<ServiceRecord, "last_checked_at" | "check_interval">,
+  nowMs: number
+): boolean {
   if (!service.last_checked_at) return false;
   const last = Date.parse(service.last_checked_at);
   if (Number.isNaN(last)) return false;

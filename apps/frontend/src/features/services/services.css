@@ -115,3 +115,6 @@
 .rs-svc-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
 
 .rs-svc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.rs-svc-link { text-decoration: none; }
+.rs-svc-link:hover { color: var(--rs-accent); text-decoration: underline; }
