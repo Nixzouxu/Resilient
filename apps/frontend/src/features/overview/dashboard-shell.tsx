@@ -37,8 +37,8 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Ringkasan", href: "/dashboard", icon: LayoutDashboard },
   { label: "Layanan", href: "/dashboard/layanan", icon: Server },
   { label: "Insiden", href: "/dashboard/insiden", icon: History },
-  { label: "Peringatan", href: "#", icon: Bell, disabled: true },
-  { label: "Log", href: "#", icon: FileText, disabled: true },
+  { label: "Peringatan", href: "/dashboard/peringatan", icon: Bell },
+  { label: "Log", href: "/dashboard/log", icon: FileText },
   { label: "Setelan", href: "#", icon: Settings, disabled: true },
 ];
 
@@ -274,7 +274,7 @@ export function DashboardShell({
           borderColor: "var(--rs-line)",
         }}
       >
-        {NAV_ITEMS.slice(0, 4).map((item) => {
+        {NAV_ITEMS.slice(0, 5).map((item) => {
           const Icon = item.icon;
           const active = isItemActive(item, pathname);
           if (item.disabled) {

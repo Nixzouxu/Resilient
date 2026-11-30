@@ -1,0 +1,11 @@
+/* Tambahan gaya halaman detail layanan. Kelas dasar memakai rs-svc-* dan rs-inc-* dari fitur lain. */
+.rs-dt-back { display: inline-flex; align-items: center; gap: 6px; width: fit-content; font-size: 0.875rem; font-weight: 600; color: var(--rs-text-2); text-decoration: none; }
+.rs-dt-back:hover { color: var(--rs-accent); }
+.rs-dt-status { margin-top: 10px; }
+.rs-dt-of { font-size: 0.875rem; font-weight: 500; color: var(--rs-text-3); }
+.rs-dt-panel { padding: 20px; }
+.rs-dt-panel h3 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; color: var(--rs-text-1); }
+.rs-dt-chart { width: 100%; height: 280px; margin-bottom: 8px; }
+.rs-dt-tip { padding: 8px 12px; border-radius: 12px; font-size: 0.75rem; color: var(--rs-text-1); background: var(--rs-surface); border: 1px solid var(--rs-line); }
+.rs-dt-tip p { margin: 0; }
+.rs-dt-tip-bad { color: var(--rs-bad); }

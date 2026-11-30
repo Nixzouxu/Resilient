@@ -2,7 +2,25 @@ const express = require('express');
 const router = express.Router();
 const { authenticateJWT, requireRole } = require('../middleware/auth.middleware');
 const { pgPool, timescalePool } = require('../config/db');
-const logger = require('../services/logger');
+const logger = require('../services/logger'); // [FIX] Import logger yang sempat hilang
+
+// Cek apakah EventLogService ada, kalau tidak ada (misal kawanmu belum push filenya), pakai fallback aman
+let EventLogService = null;
+try {
+  EventLogService = require('../services/eventLogService');
+} catch (e) {
+  logger.warn('EventLogService tidak ditemukan, audit log akan dilewati.');
+}
+
+// Helper aman untuk mencatat event log tanpa mengganggu flow utama
+async function safeRecordEvent(payload) {
+  if (!EventLogService || typeof EventLogService.record !== 'function') return;
+  try {
+    await EventLogService.record(payload);
+  } catch (err) {
+    logger.error('Gagal mencatat event log', { error: err.message, payload });
+  }
+}
 
 router.use(authenticateJWT);
 
@@ -50,11 +68,11 @@ router.get('/:id/health-checks', async (req, res) => {
 
     const checksRes = await timescalePool.query(
       `SELECT time, status, response_time_ms
-             FROM health_checks
-             WHERE service_id = $1
-               AND tenant_id = $2
-               AND time >= NOW() - ($3::interval)
-             ORDER BY time ASC`,
+       FROM health_checks
+       WHERE service_id = $1
+         AND tenant_id = $2
+         AND time >= NOW() - ($3::interval)
+       ORDER BY time ASC`,
       [serviceId, req.user.tenantId, interval]
     );
 
@@ -121,8 +139,7 @@ router.post('/', requireRole('admin'), async (req, res) => {
     }
   }
 
-  // [FIX 2] Validasi ketat check_interval: tolak 0, negatif, atau string aneh alih-alih fallback diam-diam
-  let intervalVal = 30; // Default hanya jika tidak dikirim sama sekali
+  let intervalVal = 30;
   if (check_interval !== undefined) {
     intervalVal = Number(check_interval);
     if (!Number.isInteger(intervalVal) || intervalVal < MIN_CHECK_INTERVAL) {
@@ -135,7 +152,7 @@ router.post('/', requireRole('admin'), async (req, res) => {
   try {
     const newService = await pgPool.query(
       `INSERT INTO services (tenant_id, name, type, endpoint_url, container_name, check_interval)
-             VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
       [
         req.user.tenantId,
         String(name).trim(),
@@ -146,17 +163,19 @@ router.post('/', requireRole('admin'), async (req, res) => {
       ]
     );
 
-    logger.info('Service baru ditambahkan', {
+    const created = newService.rows[0];
+
+    // [MERGE] Catat ke EventLogService (Audit Log FR-11)
+    await safeRecordEvent({
       tenantId: req.user.tenantId,
-      userId: req.user.userId,
-      serviceId: newService.rows[0].id,
-      type: normalizedType
+      serviceId: created.id,
+      level: 'info',
+      source: 'dashboard',
+      message: `Layanan "${created.name}" ditambahkan.`,
+      meta: { event: 'service_created', endpoint_url: created.endpoint_url, check_interval: created.check_interval }
     });
 
-    res.status(201).json({
-      message: 'Service berhasil ditambahkan.',
-      data: newService.rows[0]
-    });
+    res.status(201).json({ message: 'Service berhasil ditambahkan.', data: created });
   } catch (err) {
     logger.error('Gagal menambahkan service', {
       tenantId: req.user.tenantId,
@@ -176,6 +195,7 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
   const allowedFields = ['name', 'type', 'endpoint_url', 'container_name', 'check_interval'];
   const updates = [];
   const values = [];
+  const changedFields = []; // [MERGE] Dari remote untuk audit log
   let paramIndex = 1;
 
   for (const field of allowedFields) {
@@ -195,7 +215,6 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
           return res.status(400).json({ message: 'endpoint_url tidak valid.' });
         }
       } else if (field === 'check_interval') {
-        // [FIX 2] Validasi ketat tanpa fallback diam-diam
         const intervalVal = Number(value);
         if (!Number.isInteger(intervalVal) || intervalVal < MIN_CHECK_INTERVAL) {
           return res.status(400).json({
@@ -204,7 +223,6 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
         }
         value = intervalVal;
       } else if (field === 'name') {
-        // [FIX 3] Trim nama dan tolak jika kosong setelah di-trim
         const trimmedName = String(value).trim();
         if (!trimmedName) {
           return res.status(400).json({ message: 'name tidak boleh kosong.' });
@@ -214,8 +232,11 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
         value = String(value).trim();
       }
 
+      // [MERGE KRITIS] Gabungkan logic local (updates.push) dan remote (changedFields.push)
       updates.push(`${field} = $${paramIndex}`);
       values.push(value);
+      changedFields.push(field);
+
       paramIndex += 1;
     }
   }
@@ -224,7 +245,7 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
     return res.status(400).json({ message: 'Tidak ada field valid yang dikirim untuk diperbarui.' });
   }
 
-  // [FIX 1] Auto-cleanup field pasangan saat tipe diubah agar data tidak kotor
+  // Auto-cleanup field pasangan saat tipe diubah
   const parsedType = req.body.type ? String(req.body.type).toUpperCase() : null;
   if (parsedType === 'HTTP' && !Object.prototype.hasOwnProperty.call(req.body, 'container_name')) {
     updates.push(`container_name = $${paramIndex}`);
@@ -241,8 +262,8 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
   try {
     const updateRes = await pgPool.query(
       `UPDATE services SET ${updates.join(', ')}
-             WHERE id = $${paramIndex} AND tenant_id = $${paramIndex + 1}
-             RETURNING *`,
+       WHERE id = $${paramIndex} AND tenant_id = $${paramIndex + 1}
+       RETURNING *`,
       values
     );
 
@@ -250,14 +271,19 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
       return res.status(404).json({ message: 'Service tidak ditemukan atau akses dilarang.' });
     }
 
-    logger.info('Service diperbarui', {
+    const updated = updateRes.rows[0];
+
+    // [MERGE] Catat ke EventLogService
+    await safeRecordEvent({
       tenantId: req.user.tenantId,
-      userId: req.user.userId,
-      serviceId,
-      fields: updates.map(u => u.split(' ')[0])
+      serviceId: updated.id,
+      level: 'info',
+      source: 'dashboard',
+      message: `Layanan "${updated.name}" diubah (${changedFields.join(', ')}).`,
+      meta: { event: 'service_updated', fields: changedFields }
     });
 
-    res.json({ message: 'Service berhasil diperbarui.', data: updateRes.rows[0] });
+    res.json({ message: 'Service berhasil diperbarui.', data: updated });
   } catch (err) {
     logger.error('Gagal memperbarui service', {
       tenantId: req.user.tenantId,
@@ -285,11 +311,14 @@ router.delete('/:id', requireRole('admin'), async (req, res) => {
       return res.status(404).json({ message: 'Service tidak ditemukan atau akses dilarang.' });
     }
 
-    logger.info('Service dihapus', {
+    // [MERGE] Catat ke EventLogService (serviceId dikosongkan karena sudah dihapus)
+    await safeRecordEvent({
       tenantId: req.user.tenantId,
-      userId: req.user.userId,
-      serviceId,
-      serviceName: deleteRes.rows[0].name
+      serviceId: null,
+      level: 'warn',
+      source: 'dashboard',
+      message: `Layanan "${deleteRes.rows[0].name}" dihapus.`,
+      meta: { event: 'service_deleted', deleted_service_id: serviceId }
     });
 
     res.json({ message: 'Service berhasil dihapus.' });

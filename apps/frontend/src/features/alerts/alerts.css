@@ -1,0 +1,8 @@
+/* Tambahan gaya halaman Peringatan. Kelas dasar memakai rs-svc-* dari services.css. */
+.rs-al-card { padding: 20px; }
+.rs-al-card h3 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; color: var(--rs-text-1); }
+.rs-al-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; font-size: 0.875rem; color: var(--rs-text-2); }
+.rs-al-row strong { color: var(--rs-text-1); }
+.rs-al-steps { margin: 0 0 10px; padding-left: 20px; font-size: 0.875rem; line-height: 1.7; color: var(--rs-text-2); }
+.rs-al-text { margin: 0; max-width: 62ch; font-size: 0.875rem; line-height: 1.6; color: var(--rs-text-2); }
+.rs-al-card .rs-svc-form { max-width: 420px; }
