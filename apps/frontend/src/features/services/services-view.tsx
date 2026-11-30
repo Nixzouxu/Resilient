@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Pencil, Plus, RefreshCw, Server, Trash2, X } from "lucide-react";
 import { formatCheckedAt, formatInterval, isStale } from "./formatters";
 import { ServiceStatusBadge } from "./service-status-badge";
@@ -104,7 +105,7 @@ export function ServicesView({
               {items.map((service) => (
                 <tr key={service.id}>
                   <td>
-                    <span className="rs-svc-name">{service.name}</span>
+                    <Link href={`/dashboard/layanan/${service.id}`} className="rs-svc-name rs-svc-link">{service.name}</Link>
                     <span className="rs-svc-sub">{service.type}</span>
                   </td>
                   <td>
