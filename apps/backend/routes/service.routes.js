@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authenticateJWT = require('../middleware/auth.middleware');
 const { pgPool, timescalePool } = require('../config/db');
+const EventLogService = require('../services/eventLogService');
 
 // Gunakan JWT Guard untuk semua endpoint service
 router.use(authenticateJWT);
@@ -88,7 +89,19 @@ router.post('/', async (req, res) => {
        VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
       [req.user.tenantId, name, type, endpoint_url, container_name || null, check_interval || 30]
     );
-    res.status(201).json({ message: 'Service berhasil ditambahkan.', data: newService.rows[0] });
+    const created = newService.rows[0];
+
+    // Catat ke log terpusat (tidak mengganggu respons bila gagal mencatat)
+    await EventLogService.record({
+      tenantId: req.user.tenantId,
+      serviceId: created.id,
+      level: 'info',
+      source: 'dashboard',
+      message: `Layanan "${created.name}" ditambahkan.`,
+      meta: { event: 'service_created', endpoint_url: created.endpoint_url, check_interval: created.check_interval }
+    });
+
+    res.status(201).json({ message: 'Service berhasil ditambahkan.', data: created });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Gagal menambahkan service.' });
@@ -105,6 +118,7 @@ router.patch('/:id', async (req, res) => {
   const allowedFields = ['name', 'type', 'endpoint_url', 'container_name', 'check_interval'];
   const updates = [];
   const values = [];
+  const changedFields = [];
   let paramIndex = 1;
 
   for (const field of allowedFields) {
@@ -120,6 +134,7 @@ router.patch('/:id', async (req, res) => {
         updates.push(`${field} = $${paramIndex}`);
         values.push(req.body[field]);
       }
+      changedFields.push(field);
       paramIndex += 1;
     }
   }
@@ -143,7 +158,18 @@ router.patch('/:id', async (req, res) => {
       return res.status(404).json({ message: 'Service tidak ditemukan atau akses dilarang.' });
     }
 
-    res.json({ message: 'Service berhasil diperbarui.', data: updateRes.rows[0] });
+    const updated = updateRes.rows[0];
+
+    await EventLogService.record({
+      tenantId: req.user.tenantId,
+      serviceId: updated.id,
+      level: 'info',
+      source: 'dashboard',
+      message: `Layanan "${updated.name}" diubah (${changedFields.join(', ')}).`,
+      meta: { event: 'service_updated', fields: changedFields }
+    });
+
+    res.json({ message: 'Service berhasil diperbarui.', data: updated });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Gagal memperbarui service.' });
@@ -159,13 +185,24 @@ router.delete('/:id', async (req, res) => {
 
   try {
     const deleteRes = await pgPool.query(
-      'DELETE FROM services WHERE id = $1 AND tenant_id = $2 RETURNING id',
+      'DELETE FROM services WHERE id = $1 AND tenant_id = $2 RETURNING id, name',
       [serviceId, req.user.tenantId]
     );
 
     if (deleteRes.rows.length === 0) {
       return res.status(404).json({ message: 'Service tidak ditemukan atau akses dilarang.' });
     }
+
+    // service_id dikosongkan karena barisnya sudah terhapus (kunci asing tidak boleh menunjuk ke sana).
+    // Nama layanan ikut ditulis di pesan supaya riwayatnya tetap terbaca.
+    await EventLogService.record({
+      tenantId: req.user.tenantId,
+      serviceId: null,
+      level: 'warn',
+      source: 'dashboard',
+      message: `Layanan "${deleteRes.rows[0].name}" dihapus.`,
+      meta: { event: 'service_deleted', deleted_service_id: serviceId }
+    });
 
     res.json({ message: 'Service berhasil dihapus.' });
   } catch (err) {

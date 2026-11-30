@@ -8,6 +8,7 @@ const serviceRoutes = require('./routes/service.routes');
 const agentRoutes = require('./routes/agent.routes');
 const overviewRoutes = require('./routes/overview.routes');
 const alertRoutes = require('./routes/alert.routes');
+const logsRoutes = require('./routes/logs.routes');
 const logger = require('./services/logger');
 const setupSwagger = require('./config/swagger');
 
@@ -94,8 +95,9 @@ app.use('/agent', agentRoutes);
 app.use('/overview', overviewRoutes);
 app.use('/alerts', alertRoutes);
 
+app.use('/logs', logsRoutes);
+
 // [TODO] Tambahkan route berikut saat sudah implement:
-// app.use('/logs', logsRoutes);      // EPIC-4 (Fase 2)
 // app.use('/tenants', tenantsRoutes); // US-001 (Fase 1)
 
 // 404 handler untuk route yang tidak ditemukan
