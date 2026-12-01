@@ -2,7 +2,7 @@ import { Activity, Bell, FileText, Key, Lock, RefreshCw, Shield, ShieldCheck } f
 import type { LucideIcon } from "lucide-react";
 
 export interface FeatureItem { icon: LucideIcon; title: string; text: string; soon?: boolean }
-export interface PlanItem { name: string; tag: string; text: string; points: string[]; cta: string; featured?: boolean }
+export interface PlanItem { name: string; tag: string; text: string; points: string[]; cta: string; href: string; featured?: boolean }
 
 export const REPO_URL = "https://github.com/Nixzouxu/Resilient";
 
@@ -21,10 +21,11 @@ export const SECURITY: FeatureItem[] = [
   { icon: ShieldCheck, title: "Kata sandi tidak disimpan polos", text: "Kata sandi pengguna disimpan dalam bentuk hash, jadi tidak bisa dibaca bahkan oleh pengelola server." },
 ];
 
+// Tombol tiap kartu mengarah ke halaman panduan yang sesuai
 export const PLANS: PlanItem[] = [
-  { name: "Uji Coba Lokal", tag: "Belajar dan evaluasi", text: "Cocok untuk mencoba Resilient di komputer sendiri sebelum dipasang sungguhan.", points: ["Database ringan lokal", "Agent tunggal sederhana", "Satu perintah Docker Compose"], cta: "Lihat Panduan Dasar" },
-  { name: "Server Institusi", tag: "Pilihan utama", featured: true, text: "Paling ideal untuk dinas dan puskesmas yang ingin data tetap berada di dalam wilayah sendiri.", points: ["Jaringan internal tertutup", "Notifikasi Telegram penuh", "Cocok untuk banyak layanan"], cta: "Panduan Produksi" },
-  { name: "Server Awan Publik", tag: "Akses dari mana saja", text: "Untuk institusi yang membutuhkan dasbor yang bisa dibuka dari internet.", points: ["Dapat diakses dari mana saja", "Domain dan HTTPS lewat tunnel", "Mudah ditambah institusi baru"], cta: "Panduan Awan" },
+  { name: "Uji Coba Lokal", tag: "Belajar dan evaluasi", text: "Cocok untuk mencoba Resilient di komputer sendiri sebelum dipasang sungguhan.", points: ["Database ringan lokal", "Agent tunggal sederhana", "Satu perintah Docker Compose"], cta: "Lihat Panduan Dasar", href: "/docs/lokal" },
+  { name: "Server Institusi", tag: "Pilihan utama", featured: true, text: "Paling ideal untuk dinas dan puskesmas yang ingin data tetap berada di dalam wilayah sendiri.", points: ["Jaringan internal tertutup", "Notifikasi Telegram penuh", "Cocok untuk banyak layanan"], cta: "Panduan Produksi", href: "/docs/institusi" },
+  { name: "Server Awan Publik", tag: "Akses dari mana saja", text: "Untuk institusi yang membutuhkan dasbor yang bisa dibuka dari internet.", points: ["Dapat diakses dari mana saja", "Domain dan HTTPS (rencana)", "Mudah ditambah institusi baru"], cta: "Panduan Awan", href: "/docs/awan" },
 ];
 
 // Sama persis dengan konfigurasi agent di docker-compose.prod.yml repo ini
