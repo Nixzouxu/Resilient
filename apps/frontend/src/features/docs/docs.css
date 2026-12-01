@@ -72,3 +72,7 @@
   .rs-doc-main { padding: 28px 16px 48px; }
   .rs-doc-main h1 { font-size: 1.625rem; }
 }
+
+.rs-doc-details { margin: 16px 0; }
+.rs-doc-details summary { cursor: pointer; width: fit-content; font-weight: 600; color: var(--rs-accent); }
+.rs-doc-details[open] summary { margin-bottom: 10px; }

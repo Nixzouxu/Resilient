@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CodeBlock } from "@/features/docs/code-block";
+import { COMPOSE_PROD } from "@/features/docs/compose-prod";
 import { Callout, DocStep } from "@/features/docs/doc-blocks";
 import { DocsShell } from "@/features/docs/docs-shell";
 
@@ -46,8 +47,8 @@ cd resilient`}
           <li><code>POSTGRES_PASSWORD</code><span>Kata sandi database. Buat yang panjang dan acak.</span></li>
           <li><code>POSTGRES_DB</code><span>Nama database.</span></li>
           <li><code>JWT_SECRET</code><span>Kunci penanda token login. Buat yang panjang dan acak, misalnya dari <code>openssl rand -hex 32</code>.</span></li>
-          <li><code>TELEGRAM_BOT_TOKEN</code><span>Token bot Telegram untuk peringatan (lihat langkah 5).</span></li>
-          <li><code>AGENT_API_KEY</code><span>API key institusi untuk Agent. Dikosongkan dulu, diisi di langkah 4.</span></li>
+          <li><code>TELEGRAM_BOT_TOKEN</code><span>Token bot Telegram untuk peringatan (lihat langkah 5). Boleh dikosongkan, hanya peringatan Telegram yang tidak aktif.</span></li>
+          <li><code>AGENT_API_KEY</code><span>API key institusi untuk Agent. Boleh kosong dulu, diisi di langkah 4.</span></li>
         </ul>
         <Callout title="Keamanan" tone="warn">
           <p>
@@ -74,6 +75,15 @@ curl http://localhost:3101/`}
           Dasbor tersedia di port <code>3100</code> dan backend di port <code>3101</code>. Database
           tidak membuka port ke luar, hanya bisa diakses oleh container lain.
         </p>
+        <details className="rs-doc-details">
+          <summary>Lihat isi lengkap docker-compose.prod.yml</summary>
+          <p>
+            Berkas ini sudah ada di repositori. Di sana alamat backend pada bagian{" "}
+            <code>frontend</code> tertulis alamat server kami, jadi ganti dengan alamat server Anda
+            (dua tempat, lihat panduan Server Awan).
+          </p>
+          <CodeBlock label="docker-compose.prod.yml" code={COMPOSE_PROD} />
+        </details>
       </DocStep>
 
       <DocStep number={4} title="Daftarkan institusi dan jalankan Agent">

@@ -4,6 +4,7 @@ import { ArrowRight, Check, Copy, ExternalLink, Moon, Sun } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { COMPOSE_TEXT, FEATURES, PLANS, REPO_URL, SECURITY, STATEMENT } from "./landing-data";
 import { LayerStack } from "./layer-stack";
+import { CtaFlow } from "./cta-flow";
 
 interface LandingViewProps {
   rootRef: RefObject<HTMLDivElement | null>;
@@ -153,7 +154,7 @@ export function LandingView({ rootRef, theme, onToggleTheme, copied, onCopy }: L
                 <a href="#fitur" className="rs-btn rs-btn-ghost">Lihat fitur</a>
               </div>
             </div>
-            <div className="rs-shard" aria-hidden="true" />
+            <CtaFlow />
           </div>
         </section>
       </main>
