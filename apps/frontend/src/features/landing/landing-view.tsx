@@ -136,9 +136,9 @@ export function LandingView({ rootRef, theme, onToggleTheme, copied, onCopy }: L
                     <li key={p} className="flex items-center gap-3"><Check className="h-4 w-4 shrink-0" style={{ color: "var(--rs-accent)" }} aria-hidden="true" />{p}</li>
                   ))}
                 </ul>
-                <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={plan.featured ? "rs-btn rs-btn-grad justify-center" : "rs-btn rs-btn-ghost justify-center"}>
+                <Link href={plan.href} className={plan.featured ? "rs-btn rs-btn-grad justify-center" : "rs-btn rs-btn-ghost justify-center"}>
                   {plan.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+                </Link>
               </article>
             ))}
           </div>

@@ -1,0 +1,74 @@
+/* Gaya halaman panduan. Memakai token --rs-* dari dashboard-tokens.css. */
+.rs-doc { min-height: 100vh; display: flex; flex-direction: column; font-variant-numeric: normal; }
+.rs-doc a { color: var(--rs-accent); }
+.rs-doc :focus-visible { outline: 2px solid var(--rs-accent); outline-offset: 2px; }
+
+.rs-doc-head {
+  position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
+  padding: 12px 24px; border-bottom: 1px solid var(--rs-line);
+  background: color-mix(in srgb, var(--rs-bg) 88%, transparent); backdrop-filter: blur(10px);
+}
+.rs-doc-brand { display: inline-flex; color: var(--rs-text-1); text-decoration: none; font-weight: 600; }
+.rs-doc-nav { display: flex; flex: 1; flex-wrap: wrap; gap: 4px; }
+.rs-doc-nav a { padding: 8px 12px; border-radius: 10px; font-size: 0.875rem; font-weight: 500; color: var(--rs-text-2); text-decoration: none; }
+.rs-doc-nav a:hover { background: var(--rs-accent-soft); }
+.rs-doc-nav a[aria-current="page"] { color: var(--rs-accent); background: var(--rs-accent-soft); }
+.rs-doc-theme {
+  display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px;
+  border-radius: 12px; border: 1px solid var(--rs-line); background: var(--rs-surface); color: var(--rs-text-2); cursor: pointer;
+}
+
+.rs-doc-main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 40px 24px 64px; }
+.rs-doc-main h1 { margin: 0 0 12px; font-size: 2rem; line-height: 1.2; font-weight: 600; color: var(--rs-text-1); }
+.rs-doc-lead { margin: 0 0 32px; font-size: 1.0625rem; line-height: 1.65; color: var(--rs-text-2); }
+.rs-doc-main p, .rs-doc-main li { line-height: 1.7; color: var(--rs-text-2); }
+.rs-doc-main code:not(pre code) { padding: 2px 6px; border-radius: 6px; font-size: 0.875em; background: var(--rs-surface-inset); border: 1px solid var(--rs-line); color: var(--rs-text-1); overflow-wrap: anywhere; }
+
+.rs-doc-step { margin-top: 36px; }
+.rs-doc-step h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 1.25rem; font-weight: 600; color: var(--rs-text-1); }
+.rs-doc-num { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; font-size: 0.875rem; color: var(--rs-on-accent); background: var(--rs-accent); }
+.rs-doc-body > :first-child { margin-top: 0; }
+.rs-doc-h3 { margin: 32px 0 8px; font-size: 1.0625rem; font-weight: 600; color: var(--rs-text-1); }
+
+.rs-doc-code { margin: 14px 0; border: 1px solid var(--rs-line); border-radius: 14px; background: var(--rs-surface-inset); overflow: hidden; }
+.rs-doc-code-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; font-size: 0.75rem; color: var(--rs-text-3); border-bottom: 1px solid var(--rs-line); }
+.rs-doc-copy { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rs-line); background: var(--rs-surface); color: var(--rs-text-2); font: inherit; font-size: 0.75rem; cursor: pointer; }
+.rs-doc-code pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 0.8125rem; line-height: 1.6; color: var(--rs-text-1); }
+.rs-doc-code code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; white-space: pre; }
+
+.rs-doc-callout { margin: 20px 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--rs-line); background: var(--rs-surface); }
+.rs-doc-callout p { margin: 0; }
+.rs-doc-callout-title { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 4px !important; }
+.rs-doc-callout-info { border-left: 4px solid var(--rs-accent); }
+.rs-doc-callout-info .rs-doc-callout-title { color: var(--rs-accent); }
+.rs-doc-callout-warn { border-left: 4px solid var(--rs-warn); }
+.rs-doc-callout-warn .rs-doc-callout-title { color: var(--rs-warn); }
+
+.rs-doc-cards { display: grid; gap: 14px; margin-top: 24px; }
+.rs-doc-card { display: block; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--rs-line); background: var(--rs-surface); text-decoration: none; }
+.rs-doc-card:hover { border-color: var(--rs-accent); }
+.rs-doc-card strong { display: block; margin-bottom: 4px; font-size: 1.0625rem; color: var(--rs-text-1); }
+.rs-doc-card span { font-size: 0.875rem; line-height: 1.6; color: var(--rs-text-2); }
+
+.rs-doc-vars { margin: 14px 0; padding: 0; list-style: none; border: 1px solid var(--rs-line); border-radius: 14px; overflow: hidden; }
+.rs-doc-vars li { display: grid; gap: 2px; padding: 12px 14px; border-bottom: 1px solid var(--rs-line); }
+.rs-doc-vars li:last-child { border-bottom: 0; }
+.rs-doc-vars code { width: fit-content; }
+
+.rs-doc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 24px; border-top: 1px solid var(--rs-line); font-size: 0.875rem; color: var(--rs-text-3); }
+.rs-doc-foot p { margin: 0; }
+
+/* Daftar biasa: titik daftar dikembalikan karena reset bawaan Tailwind menghapusnya. */
+.rs-doc-main ul:not(.rs-doc-vars) { margin: 12px 0; padding-left: 22px; list-style: disc; }
+.rs-doc-main li::marker { color: var(--rs-text-3); }
+
+/* Layar sempit: menu pindah ke baris sendiri dan bisa digeser ke samping. */
+.rs-doc-nav a { white-space: nowrap; }
+@media (max-width: 640px) {
+  .rs-doc-head { padding: 10px 16px; }
+  .rs-doc-brand { order: 1; }
+  .rs-doc-theme { order: 2; margin-left: auto; }
+  .rs-doc-nav { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .rs-doc-main { padding: 28px 16px 48px; }
+  .rs-doc-main h1 { font-size: 1.625rem; }
+}
