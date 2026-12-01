@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { pgPool } = require('../config/db');
-const authenticateJWT = require('../middleware/auth.middleware');
+const { authenticateJWT } = require('../middleware/auth.middleware');
 const authenticateApiKey = require('../middleware/apiKey.middleware');
 const logger = require('../services/logger');
 // [FIX] Import rate limiter untuk NFR-6.2
