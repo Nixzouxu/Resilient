@@ -28,13 +28,21 @@ export const PLANS: PlanItem[] = [
   { name: "Server Awan Publik", tag: "Akses dari mana saja", text: "Untuk institusi yang membutuhkan dasbor yang bisa dibuka dari internet.", points: ["Dapat diakses dari mana saja", "Domain dan HTTPS (rencana)", "Mudah ditambah institusi baru"], cta: "Panduan Awan", href: "/docs/awan" },
 ];
 
-// Sama persis dengan konfigurasi agent di docker-compose.prod.yml repo ini
-export const COMPOSE_TEXT = `agent:
-  build: ./apps/agent
-  restart: unless-stopped
-  environment:
-    RESILIENT_BACKEND_URL: http://backend:3001
-    RESILIENT_API_KEY: \${AGENT_API_KEY}`;
+// Berkas compose lengkap untuk memasang Agent di server mana pun. Image diunduh dari GHCR
+// (diterbitkan otomatis oleh CI), jadi tidak perlu mengunduh kode sumber. Dua nilai rahasia
+// dibaca dari berkas .env di folder yang sama, bukan ditulis di sini.
+export const COMPOSE_TEXT = `# Simpan sebagai docker-compose.yml, lalu buat berkas .env di folder yang sama
+# yang berisi RESILIENT_BACKEND_URL dan RESILIENT_API_KEY.
+services:
+  agent:
+    image: ghcr.io/nixzouxu/resilient-agent:latest
+    container_name: resilient-agent
+    restart: unless-stopped
+    env_file: .env`;
+
+// Isi berkas .env pendamping untuk compose di atas
+export const ENV_TEXT = `RESILIENT_BACKEND_URL=http://ALAMAT-BACKEND:3101
+RESILIENT_API_KEY=isi-dengan-api-key-institusi`;
 
 export const STATEMENT =
   "Institusi kecil jarang punya tim IT yang berjaga sepanjang waktu. Resilient memantau layanan Anda dan mengirim peringatan ke Telegram, sebelum pasien atau warga yang menyadari ada yang mati.";

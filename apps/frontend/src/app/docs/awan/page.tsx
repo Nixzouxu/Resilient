@@ -37,10 +37,22 @@ export default function AwanPage() {
         <p>
           Dasbor dibuka dari browser pengguna, sehingga browser itu sendiri yang menghubungi backend.
           Alamat backend ikut tertanam saat dasbor dibangun. Pada berkas{" "}
-          <code>docker-compose.prod.yml</code>, ubah nilai <code>NEXT_PUBLIC_API_URL</code> pada
-          bagian <code>frontend</code> menjadi alamat server Anda dan port backend:
+          <code>docker-compose.prod.yml</code>, bagian <code>frontend</code> memuat alamat itu di
+          dua tempat, yaitu <code>args</code> dan <code>environment</code>. Ubah keduanya menjadi
+          alamat server Anda dan port backend:
         </p>
-        <CodeBlock label="docker-compose.prod.yml" code="NEXT_PUBLIC_API_URL: http://ALAMAT-SERVER:3101" />
+        <CodeBlock
+          label="docker-compose.prod.yml (bagian frontend)"
+          code={`  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://ALAMAT-SERVER:3101
+    # ... (baris lain tidak berubah)
+    environment:
+      NEXT_PUBLIC_API_URL: http://ALAMAT-SERVER:3101`}
+        />
         <p>
           Lalu lanjutkan langkah 2 sampai 5 pada panduan Server Institusi (berkas{" "}
           <code>.env.prod</code>, menjalankan container, mendaftarkan institusi, dan Telegram).
